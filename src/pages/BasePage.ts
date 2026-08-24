@@ -7,6 +7,10 @@ export class BasePage {
         this.page = page;
     }
 
+    async goto(url: string): Promise<void> {
+        await this.page.goto(url);
+    }
+
     async navigate(url: string): Promise<void> {
         await this.page.goto(url);
     }

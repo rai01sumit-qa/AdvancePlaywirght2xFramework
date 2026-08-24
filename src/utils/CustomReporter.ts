@@ -271,7 +271,7 @@ class CustomTTAReporter implements Reporter {
             }
 
             if (attachment.contentType === 'video/webm' && attachment.path) {
-                const videoName = `video_${this.sanitizeId(test.id)}.webm`;
+                const videoName = `video_${this.testCounter}.webm`;
                 const destPath = path.join('tta-report', 'videos', videoName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -286,7 +286,7 @@ class CustomTTAReporter implements Reporter {
             }
 
             if (attachment.name === 'trace' && attachment.path) {
-                const traceName = `trace_${this.sanitizeId(test.id)}.zip`;
+                const traceName = `trace_${this.testCounter}.zip`;
                 const destPath = path.join('tta-report', 'traces', traceName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -455,57 +455,9 @@ class CustomTTAReporter implements Reporter {
         await this.runRcaAnalysis();
         await this.runFlakyAnalysis();
 
-        this.collectMissingVideos();
-
         console.log('\n📊 Generating TTA HTML Report...');
         await this.generateReport();
         console.log(`✅ Report generated: ${this.outputFile}`);
-    }
-
-    /**
-     * Playwright records a video for every test when `video: 'on'`, but the
-     * attachment is not always ready at onTestEnd time (parallel workers race
-     * with the video finalization). As a safety net, scan test-results/ for
-     * per-test video files and copy any that are still missing into the report.
-     */
-    private collectMissingVideos(): void {
-        const resultsDir = path.join(process.cwd(), 'test-results');
-        if (!fs.existsSync(resultsDir)) {
-            return;
-        }
-        const videoDir = path.join('tta-report', 'videos');
-        fs.mkdirSync(videoDir, { recursive: true });
-
-        for (const entry of fs.readdirSync(resultsDir, { withFileTypes: true })) {
-            if (!entry.isDirectory()) {
-                continue;
-            }
-            const videoFile = path.join(resultsDir, entry.name, 'video.webm');
-            if (!fs.existsSync(videoFile)) {
-                continue;
-            }
-            const normalized = entry.name.toLowerCase();
-            const test = this.testResults.find((t) => {
-                const testName = t.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                // Match tests whose video is not linked yet, or whose linked
-                // video file does not exist on disk (e.g. overwritten by a
-                // parallel worker using a shared name).
-                const videoMissing = !t.video || !fs.existsSync(path.join('tta-report', t.video));
-                return normalized.includes(testName) && videoMissing;
-            });
-            if (!test) {
-                continue;
-            }
-            const videoName = `video_${this.sanitizeId(test.id)}.webm`;
-            const destPath = path.join(videoDir, videoName);
-            try {
-                fs.copyFileSync(videoFile, destPath);
-                test.video = `videos/${videoName}`;
-                console.log(`🎬 Linked video for "${test.title}": videos/${videoName}`);
-            } catch {
-                console.warn(`Failed to copy video: ${videoFile}`);
-            }
-        }
     }
 
     /**
@@ -618,10 +570,6 @@ class CustomTTAReporter implements Reporter {
         console.log(
             `🔁 Flaky analyzer: ${this.flakyResult.counts.flaky} flaky, ${this.flakyResult.counts.failing} failing (vs build ${prev.runId}).`,
         );
-    }
-
-    private sanitizeId(id: string): string {
-        return id.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     }
 
     private formatTime(date: Date): string {

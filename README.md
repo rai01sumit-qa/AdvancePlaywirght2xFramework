@@ -34,16 +34,16 @@ The **Advance Playwright 2X Framework** is a ready-to-use automation boilerplate
 - **Playwright Test Runner** – Fast, reliable end-to-end testing across Chromium.
 - **TypeScript First** – Full type safety with strict mode enabled.
 - **Page Object Model (POM)** – Clean separation of page logic and test logic (`src/pages/`).
-- **SauceDemo Target App** – Pre-built page objects for SauceDemo (login, inventory, cart, checkout).
+- **SauceDemo Target App** – Pre-built page objects for SauceDemo (login implemented; inventory, cart, checkout scaffolded).
 - **Custom TTA Reporter** – Real-time HTML reporter with screenshots, videos, traces, and history.
-- **AI-Powered RCA Agent** – Automatically analyzes failed tests and suggests root causes & fixes.
-- **AI Flaky Test Analyzer** – Compares builds to detect flaky tests with LLM-generated summaries.
+- **AI-Powered RCA Agent** – Automatically analyzes failed tests and suggests root causes & fixes (requires `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`).
+- **AI Flaky Test Analyzer** – Compares builds to detect flaky tests with LLM-generated summaries (requires API key).
 - **UtilElementLocator** – Reusable wrapper for common Playwright actions with built-in logging.
 - **Data-Driven Testing** – Infrastructure for CSV and Excel (xlsx) file parsing (scaffolded).
-- **Dynamic Test Data** – Fake data generation with **Faker** (scaffolded).
+- **Dynamic Test Data** – Fake data generation with **Faker** (`src/utils/DataGenerator.ts`).
 - **API Testing Support** – Dedicated API layer with schema validation using **AJV** (scaffolded).
 - **Environment Management** – `.env` based configuration using **dotenv** (commented out in config).
-- **Logging** – Structured logging powered by **Winston** (scaffolded).
+- **Logging** – Structured logging powered by **Winston** (`src/utils/logger.ts`).
 - **Reporting** – HTML reports, Allure integration, and custom TTA reports.
 - **CI/CD Ready** – Pre-configured **GitHub Actions** workflow.
 - **Path Aliases** – Clean imports using `@pages`, `@utils`, `@testdata`, etc.
@@ -76,18 +76,18 @@ AdvancePlaywright2XFramework/
 │   └── workflows/
 │       └── playwright.yml        # GitHub Actions CI workflow
 │
-├── docs/                         # Documentation and guides
-├── rules/                        # Framework rules / coding standards
+├── docs/                         # Documentation and guides (placeholder)
+├── rules/                        # Framework rules / coding standards (placeholder)
 ├── tta-report/                   # Custom TTA HTML reports (generated)
-├── reports/                      # Report outputs
+├── reports/                      # Report outputs & build snapshots
 │
 ├── src/
 │   ├── ai/                       # AI agents for RCA and flaky analysis
 │   │   ├── agents/
-│   │   │   ├── flakyAnalyzer.ts
-│   │   │   └── rcaAgent.ts
+│   │   │   ├── flakyAnalyzer.ts  # Flaky-test diff engine (placeholder)
+│   │   │   └── rcaAgent.ts       # Root-cause analysis agent (placeholder)
 │   │   └── config/
-│   │       └── providers.ts
+│   │       └── providers.ts      # AI provider config (API-key check)
 │   ├── api/                      # API clients, requests & services (scaffolded)
 │   ├── config/                   # Environment & framework configuration (scaffolded)
 │   ├── fixtures/                 # Custom Playwright fixtures (scaffolded)
@@ -102,15 +102,12 @@ AdvancePlaywright2XFramework/
 │   │   └── ItemDetailPage.ts     # SauceDemo item detail (scaffolded)
 │   ├── testdata/                 # Test data files (CSV, Excel, JSON) (scaffolded)
 │   ├── tests/                    # Test specs
-│   │   └── login.spec.ts         # SauceDemo login tests
+│   │   └── login.spec.ts         # SauceDemo login tests (implemented)
 │   └── utils/                    # Helpers, logger, data readers, etc.
 │       ├── CustomReporter.ts     # TTA custom HTML reporter with AI features
-│       ├── DataGenerator.ts      # Dynamic data generation (scaffolded)
-│       ├── logger.ts             # Winston logger (scaffolded)
+│       ├── DataGenerator.ts      # Dynamic data generation (implemented)
+│       ├── logger.ts             # Winston logger (implemented)
 │       └── UtilElementLocator.ts # Reusable Playwright action wrapper
-│
-├── e2e/
-│   └── example.spec.ts           # Sample Playwright tests (playwright.dev)
 │
 ├── .env                          # Environment variables (not committed)
 ├── .gitignore
@@ -167,6 +164,18 @@ PASSWORD=secret_sauce
 
 > **Note:** Never commit real credentials. `.env` is already in `.gitignore`.
 
+### AI Provider Setup (Optional)
+
+To enable AI-powered RCA and flaky-test analysis, export an API key:
+
+```bash
+export OPENAI_API_KEY=sk-...
+# or
+export ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Without a key, the reporter skips AI analysis and falls back to deterministic placeholders.
+
 ### Playwright Configuration
 
 The `playwright.config.ts` file controls:
@@ -185,16 +194,16 @@ The `playwright.config.ts` file controls:
 
 ## Running Tests
 
-| Command                                        | Description                              |
-| ---------------------------------------------- | ---------------------------------------- |
-| `npx playwright test`                          | Run all tests (headed by default)        |
-| `npx playwright test --headless`               | Run tests in headless mode               |
-| `npx playwright test --project=chromium`       | Run tests on Chromium only               |
-| `npx playwright test src/tests/login.spec.ts`  | Run a specific test file                 |
-| `npx playwright test -g "should login"`        | Run tests matching a title               |
-| `npx playwright test --debug`                  | Run tests in debug mode                  |
-| `npx playwright test --ui`                     | Run tests in Playwright UI mode          |
-| `npx playwright show-report`                   | Open the last HTML report                |
+| Command                                         | Description                              |
+| ----------------------------------------------- | ---------------------------------------- |
+| `npx playwright test`                           | Run all tests (headed by default)        |
+| `npx playwright test --headless`                | Run tests in headless mode               |
+| `npx playwright test --project=chromium`        | Run tests on Chromium only               |
+| `npx playwright test src/tests/login.spec.ts`   | Run a specific test file                 |
+| `npx playwright test -g "should login"`         | Run tests matching a title               |
+| `npx playwright test --debug`                   | Run tests in debug mode                  |
+| `npx playwright test --ui`                      | Run tests in Playwright UI mode          |
+| `npx playwright show-report`                    | Open the last HTML report                |
 
 ---
 
@@ -215,8 +224,8 @@ The framework includes a custom **TTA Reporter** (`src/utils/CustomReporter.ts`)
 - Real-time report updates during test execution
 - Screenshots, videos, and traces per test
 - Test history page
-- AI-powered **Root Cause Analysis** for failures
-- **Flaky Test Analysis** across builds
+- AI-powered **Root Cause Analysis** for failures (when API key is configured)
+- **Flaky Test Analysis** across builds (when API key is configured)
 
 Reports are generated in the `tta-report/` directory.
 

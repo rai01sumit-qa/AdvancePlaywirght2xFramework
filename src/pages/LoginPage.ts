@@ -1,18 +1,27 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 
+/**
+ * SauceDemo login screen.
+ */
 export class LoginPage extends BasePage {
-    private readonly usernameInput = this.page.locator('#user-name');
-    private readonly passwordInput = this.page.locator('#password');
-    private readonly loginButton = this.page.locator('#login-button');
-    private readonly errorMessage = this.page.locator('[data-test="error"]');
+    static readonly PATH = 'https://www.saucedemo.com/';
+
+    private readonly usernameInput: Locator;
+    private readonly passwordInput: Locator;
+    private readonly loginButton: Locator;
+    private readonly errorBox: Locator;
 
     constructor(page: Page) {
         super(page);
+        this.usernameInput = page.locator('[data-test="username"]');
+        this.passwordInput = page.locator('[data-test="password"]');
+        this.loginButton = page.locator('[data-test="login-button"]');
+        this.errorBox = page.locator('[data-test="error"]');
     }
 
     async open(): Promise<void> {
-        await this.navigate('https://www.saucedemo.com/');
+        await this.goto(LoginPage.PATH);
     }
 
     async login(username: string, password: string): Promise<void> {
@@ -22,6 +31,6 @@ export class LoginPage extends BasePage {
     }
 
     async getErrorMessage(): Promise<string> {
-        return (await this.errorMessage.textContent()) || '';
+        return this.errorBox.innerText();
     }
 }

@@ -1,6 +1,6 @@
 # Advance Playwright 2X Framework
 
-An advanced, enterprise-grade test automation framework built with **Playwright** and **TypeScript**. Designed for scalable UI and API testing with data-driven capabilities, custom fixtures, rich reporting, and CI/CD integration out of the box.
+An advanced, enterprise-grade test automation framework built with **Playwright** and **TypeScript**. Designed for scalable UI testing with AI-powered reporting, custom reporters, and the Page Object Model (POM). Target application: [SauceDemo](https://www.saucedemo.com/).
 
 ---
 
@@ -25,22 +25,26 @@ An advanced, enterprise-grade test automation framework built with **Playwright*
 
 ## Overview
 
-The **Advance Playwright 2X Framework** is a ready-to-use automation boilerplate that follows industry best practices such as the **Page Object Model (POM)**, **data-driven testing**, **environment-based configuration**, and **custom Playwright fixtures**. It supports both UI and API testing within a single unified framework.
+The **Advance Playwright 2X Framework** is a ready-to-use automation boilerplate that follows industry best practices such as the **Page Object Model (POM)**, **rich HTML reporting with AI analysis**, and **environment-based configuration**. It includes a custom TTA reporter with AI-powered Root Cause Analysis (RCA) and flaky test detection.
 
 ---
 
 ## Key Features
 
-- **Playwright Test Runner** – Fast, reliable end-to-end testing across Chromium, Firefox, and WebKit.
+- **Playwright Test Runner** – Fast, reliable end-to-end testing across Chromium.
 - **TypeScript First** – Full type safety with strict mode enabled.
-- **Page Object Model (POM)** – Clean separation of page logic and test logic.
-- **Custom Fixtures** – Reusable, composable test fixtures for setup/teardown.
-- **Data-Driven Testing** – Read test data from **CSV** and **Excel (xlsx)** files.
-- **Dynamic Test Data** – Fake data generation with **Faker**.
-- **API Testing Support** – Dedicated API layer with schema validation using **AJV** and **JSONPath Plus** for response assertions.
-- **Environment Management** – `.env` based configuration using **dotenv**.
-- **Logging** – Structured logging powered by **Winston**.
-- **Reporting** – HTML reports and **Allure** report integration.
+- **Page Object Model (POM)** – Clean separation of page logic and test logic (`src/pages/`).
+- **SauceDemo Target App** – Pre-built page objects for SauceDemo (login, inventory, cart, checkout).
+- **Custom TTA Reporter** – Real-time HTML reporter with screenshots, videos, traces, and history.
+- **AI-Powered RCA Agent** – Automatically analyzes failed tests and suggests root causes & fixes.
+- **AI Flaky Test Analyzer** – Compares builds to detect flaky tests with LLM-generated summaries.
+- **UtilElementLocator** – Reusable wrapper for common Playwright actions with built-in logging.
+- **Data-Driven Testing** – Infrastructure for CSV and Excel (xlsx) file parsing (scaffolded).
+- **Dynamic Test Data** – Fake data generation with **Faker** (scaffolded).
+- **API Testing Support** – Dedicated API layer with schema validation using **AJV** (scaffolded).
+- **Environment Management** – `.env` based configuration using **dotenv** (commented out in config).
+- **Logging** – Structured logging powered by **Winston** (scaffolded).
+- **Reporting** – HTML reports, Allure integration, and custom TTA reports.
 - **CI/CD Ready** – Pre-configured **GitHub Actions** workflow.
 - **Path Aliases** – Clean imports using `@pages`, `@utils`, `@testdata`, etc.
 
@@ -52,7 +56,7 @@ The **Advance Playwright 2X Framework** is a ready-to-use automation boilerplate
 | --------------------- | ---------------------------------------- |
 | Playwright `^1.62.1`  | Browser automation & test runner         |
 | TypeScript            | Type-safe test development               |
-| Faker `^10.5.0`       | Random/dynamic test data generation      |
+| Faker `^10.6.0`       | Random/dynamic test data generation      |
 | Allure Playwright     | Advanced test reporting                  |
 | Winston               | Logging utility                          |
 | csv-parse             | CSV file parsing for data-driven tests   |
@@ -74,20 +78,41 @@ AdvancePlaywright2XFramework/
 │
 ├── docs/                         # Documentation and guides
 ├── rules/                        # Framework rules / coding standards
+├── tta-report/                   # Custom TTA HTML reports (generated)
+├── reports/                      # Report outputs
 │
 ├── src/
-│   ├── api/                      # API clients, requests & services
-│   ├── config/                   # Environment & framework configuration
-│   ├── fixtures/                 # Custom Playwright fixtures
+│   ├── ai/                       # AI agents for RCA and flaky analysis
+│   │   ├── agents/
+│   │   │   ├── flakyAnalyzer.ts
+│   │   │   └── rcaAgent.ts
+│   │   └── config/
+│   │       └── providers.ts
+│   ├── api/                      # API clients, requests & services (scaffolded)
+│   ├── config/                   # Environment & framework configuration (scaffolded)
+│   ├── fixtures/                 # Custom Playwright fixtures (scaffolded)
 │   ├── pages/                    # Page Object Model classes
-│   ├── testdata/                 # Test data files (CSV, Excel, JSON)
-│   ├── tests/                    # Test specs (organized by module)
+│   │   ├── BasePage.ts           # Base page with navigation
+│   │   ├── LoginPage.ts          # SauceDemo login page (implemented)
+│   │   ├── InventoryPage.ts      # SauceDemo inventory (scaffolded)
+│   │   ├── CartPage.ts           # SauceDemo cart (scaffolded)
+│   │   ├── CheckoutStepOnePage.ts # SauceDemo checkout step 1 (scaffolded)
+│   │   ├── CheckoutStepTwoPage.ts # SauceDemo checkout step 2 (scaffolded)
+│   │   ├── CheckoutCompletePage.ts # SauceDemo checkout complete (scaffolded)
+│   │   └── ItemDetailPage.ts     # SauceDemo item detail (scaffolded)
+│   ├── testdata/                 # Test data files (CSV, Excel, JSON) (scaffolded)
+│   ├── tests/                    # Test specs
+│   │   └── login.spec.ts         # SauceDemo login tests
 │   └── utils/                    # Helpers, logger, data readers, etc.
+│       ├── CustomReporter.ts     # TTA custom HTML reporter with AI features
+│       ├── DataGenerator.ts      # Dynamic data generation (scaffolded)
+│       ├── logger.ts             # Winston logger (scaffolded)
+│       └── UtilElementLocator.ts # Reusable Playwright action wrapper
 │
-├── tests/
-│   └── example.spec.ts           # Sample Playwright tests
+├── e2e/
+│   └── example.spec.ts           # Sample Playwright tests (playwright.dev)
 │
-├── .env                          # Environment variables (not committed with secrets)
+├── .env                          # Environment variables (not committed)
 ├── .gitignore
 ├── package.json
 ├── playwright.config.ts          # Playwright configuration
@@ -135,23 +160,26 @@ AdvancePlaywright2XFramework/
 Update the `.env` file in the project root with your environment details:
 
 ```env
-BASE_URL=https://your-application-url.com
-USERNAME=your-username
-PASSWORD=your-password
+BASE_URL=https://www.saucedemo.com
+USERNAME=standard_user
+PASSWORD=secret_sauce
 ```
 
-> **Note:** Never commit real credentials. Add `.env` to `.gitignore` or use CI secrets for sensitive values.
+> **Note:** Never commit real credentials. `.env` is already in `.gitignore`.
 
 ### Playwright Configuration
 
 The `playwright.config.ts` file controls:
 
-- **Test directory:** `./tests`
+- **Test directory:** `./src/tests`
 - **Parallel execution:** Enabled (`fullyParallel: true`)
 - **Retries:** 2 on CI, 0 locally
-- **Reporters:** HTML report (Allure can be enabled)
-- **Trace:** Captured on first retry
-- **Browsers:** Chromium, Firefox, WebKit
+- **Reporters:** List, HTML, and Custom TTA Reporter
+- **Trace:** Captured for every test
+- **Video:** Recorded for every test
+- **Screenshots:** Captured on failure
+- **Browsers:** Chromium (Firefox and WebKit commented out)
+- **Headless:** `false` (headed mode by default)
 
 ---
 
@@ -159,11 +187,11 @@ The `playwright.config.ts` file controls:
 
 | Command                                        | Description                              |
 | ---------------------------------------------- | ---------------------------------------- |
-| `npx playwright test`                          | Run all tests (headless)                 |
-| `npx playwright test --headed`                 | Run tests in headed mode                 |
+| `npx playwright test`                          | Run all tests (headed by default)        |
+| `npx playwright test --headless`               | Run tests in headless mode               |
 | `npx playwright test --project=chromium`       | Run tests on Chromium only               |
-| `npx playwright test tests/example.spec.ts`    | Run a specific test file                 |
-| `npx playwright test -g "has title"`           | Run tests matching a title               |
+| `npx playwright test src/tests/login.spec.ts`  | Run a specific test file                 |
+| `npx playwright test -g "should login"`        | Run tests matching a title               |
 | `npx playwright test --debug`                  | Run tests in debug mode                  |
 | `npx playwright test --ui`                     | Run tests in Playwright UI mode          |
 | `npx playwright show-report`                   | Open the last HTML report                |
@@ -179,6 +207,18 @@ After a test run, open the built-in report:
 ```bash
 npx playwright show-report
 ```
+
+### TTA Custom Report
+
+The framework includes a custom **TTA Reporter** (`src/utils/CustomReporter.ts`) that generates rich HTML reports with:
+
+- Real-time report updates during test execution
+- Screenshots, videos, and traces per test
+- Test history page
+- AI-powered **Root Cause Analysis** for failures
+- **Flaky Test Analysis** across builds
+
+Reports are generated in the `tta-report/` directory.
 
 ### Allure Report
 
@@ -206,7 +246,7 @@ The framework uses TypeScript path aliases for clean and maintainable imports:
 | `@fixtures/*` | `src/fixtures/*` | `import { test } from '@fixtures/baseFixture'`      |
 | `@pages/*`    | `src/pages/*`    | `import { LoginPage } from '@pages/LoginPage'`      |
 | `@testdata/*` | `src/testdata/*` | `import users from '@testdata/users.json'`          |
-| `@utils/*`    | `src/utils/*`    | `import { logger } from '@utils/logger'`            |
+| `@utils/*`    | `src/utils/*`    | `import { UtilElementLocator } from '@utils/UtilElementLocator'` |
 
 ---
 
@@ -226,12 +266,12 @@ A **GitHub Actions** workflow is pre-configured at `.github/workflows/playwright
 ## Best Practices
 
 - Follow the **Page Object Model** — keep locators and page actions inside `src/pages/`, never inside tests.
-- Use **custom fixtures** from `src/fixtures/` for shared setup and teardown logic.
+- Use **UtilElementLocator** for reusable, logged interactions.
 - Keep **test data external** (CSV/Excel/JSON) inside `src/testdata/`.
 - Use **Faker** for dynamic data instead of hard-coded values.
 - Use **web-first assertions** (`await expect(...)`) to avoid flakiness.
-- Use `data-testid` attributes for stable locators where possible.
-- Validate API responses with **AJV schemas**.
+- Use `data-testid` or `data-test` attributes for stable locators where possible.
+- Validate API responses with **AJV schemas** when building API tests.
 - Log meaningful information using the **Winston logger** utility.
 - Do not commit `.env` files or secrets to version control.
 
@@ -256,5 +296,7 @@ This project is licensed under the **ISC License**.
 ## Author
 
 **Sumit Rai** – [GitHub Profile](https://github.com/rai01sumit-qa)
+
+**TTA Custom Reporter** built with ❤️ by [Pramod Dutta](https://thetestingacademy.com) | [The Testing Academy](https://thetestingacademy.com)
 
 If you find this framework useful, please give it a star on GitHub!
